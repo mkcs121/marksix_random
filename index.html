@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuckin' Lucky Number Generator - Mark Six Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Your Goddamn Lucky Numbers</h1>
+        
+        <div class="theme-toggle-wrapper">
+            <span class="theme-label">Toggle Dark Mode:</span>
+            <label class="switch">
+                <input type="checkbox" id="theme-toggle">
+                <span class="slider round"></span>
+            </label>
+        </div>
+
+        <!-- Control for the number of sets (This stays, you magnificent bastard) -->
+        <div class="sets-control-wrapper">
+            <label for="sets-count-input" class="sets-label">Number of Sets:</label>
+            <div class="sets-input-group">
+                <button id="sets-decrement-btn" class="sets-btn">-</button>
+                <input type="number" id="sets-count-input" class="sets-input" value="1" min="1" max="10">
+                <button id="sets-increment-btn" class="sets-btn">+</button>
+            </div>
+        </div>
+
+        <div id="number-sets-display" class="number-sets-container">
+            <!-- Multiple sets of Mark Six balls will be rendered here -->
+        </div>
+
+        <div class="controls">
+            <button id="generate-all-btn">GENERATE ALL NEW SETS!</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

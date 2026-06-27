@@ -1,0 +1,407 @@
+/* Basic Reset & Font */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    transition: background-color 0.3s, color 0.3s;
+    line-height: 1.6;
+}
+
+/* Theme Variables - Light Mode Defaults */
+:root {
+    --bg-color: #f0f2f5; /* Light grey background */
+    --text-color: #333; /* Dark grey text */
+    --card-bg: #ffffff; /* White card background */
+    --border-color: #e0e0e0; /* Light grey border */
+    --accent-color: #1e7e34; /* Darker green for contrast with white text */
+    --accent-hover: #155724; /* Even darker green for hover */
+    --input-bg: #f9f9f9; /* Off-white input background */
+    --input-border: #ccc; /* Light grey input border */
+    --toggle-bg: #ccc; /* Toggle switch background (off state) */
+    --toggle-slider: #fff; /* Toggle slider color */
+    --shadow-color: rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    --set-header-bg: #e0e0e0; /* Background for set headers */
+    --set-header-text: #333; /* Text for set headers */
+
+    /* NEW: Accurate Mark Six Ball Colors - Light Mode (high contrast for white text) */
+    --ball-red-bg: #B31B2B;     /* A deep, clear red */
+    --ball-red-text: white;
+    --ball-blue-bg: #0056b3;    /* A strong, true blue */
+    --ball-blue-text: white;
+    --ball-green-bg: #1e7e34;   /* A rich, distinct green */
+    --ball-green-text: white;
+}
+
+/* Dark Mode Overrides */
+body.dark-theme {
+    --bg-color: #282c34; /* Dark charcoal background */
+    --text-color: #f0f0f0; /* Off-white text */
+    --card-bg: #3c414a; /* Darker grey card background */
+    --border-color: #555; /* Medium grey border */
+    --accent-color: #007bff; /* Bootstrap blue for excellent contrast with white text */
+    --accent-hover: #0056b3; /* Darker blue on hover */
+    --input-bg: #4a4f58; /* Darker grey input background */
+    --input-border: #666; /* Dark grey input border */
+    --toggle-bg: #777; /* Toggle switch background (off state) */
+    --toggle-slider: #f0f0f0; /* Toggle slider color */
+    --shadow-color: rgba(0, 0, 0, 0.3); /* More pronounced shadow */
+    --set-header-bg: #4a4f58; /* Background for set headers in dark mode */
+    --set-header-text: #f0f0f0; /* Text for set headers in dark mode */
+
+    /* NEW: Accurate Mark Six Ball Colors - Dark Mode (high contrast for white text) */
+    --ball-red-bg: #DC3545;     /* A vibrant red */
+    --ball-red-text: white;
+    --ball-blue-bg: #007bff;    /* A standard, clear blue */
+    --ball-blue-text: white;
+    --ball-green-bg: #28a745;   /* A standard, clear green */
+    --ball-green-text: white;
+}
+
+/* Initial check for system preference */
+@media (prefers-color-scheme: dark) {
+    :root { 
+        --bg-color: #282c34;
+        --text-color: #f0f0f0;
+        --card-bg: #3c414a;
+        --border-color: #555;
+        --accent-color: #007bff;
+        --accent-hover: #0056b3;
+        --input-bg: #4a4f58;
+        --input-border: #666;
+        --toggle-bg: #777;
+        --toggle-slider: #f0f0f0;
+        --shadow-color: rgba(0, 0, 0, 0.3);
+        --set-header-bg: #4a4f58;
+        --set-header-text: #f0f0f0;
+
+        --ball-red-bg: #DC3545;
+        --ball-red-text: white;
+        --ball-blue-bg: #007bff;
+        --ball-blue-text: white;
+        --ball-green-bg: #28a745;
+        --ball-green-text: white;
+    }
+    body.light-theme { /* If user explicitly selects light mode over system dark */
+        --bg-color: #f0f2f5;
+        --text-color: #333;
+        --card-bg: #ffffff;
+        --border-color: #e0e0e0;
+        --accent-color: #1e7e34;
+        --accent-hover: #155724;
+        --input-bg: #f9f9f9;
+        --input-border: #ccc;
+        --toggle-bg: #ccc;
+        --toggle-slider: #fff;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --set-header-bg: #e0e0e0;
+        --set-header-text: #333;
+
+        --ball-red-bg: #B31B2B;
+        --ball-red-text: white;
+        --ball-blue-bg: #0056b3;
+        --ball-blue-text: white;
+        --ball-green-bg: #1e7e34;
+        --ball-green-text: white;
+    }
+}
+
+/* General Body Styling */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+/* Container */
+.container {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 8px 16px var(--shadow-color);
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+h1 {
+    margin-bottom: 25px;
+    color: var(--text-color);
+    font-size: 2.2em;
+    font-weight: 700;
+}
+
+/* Theme Toggle */
+.theme-toggle-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.theme-label {
+    font-size: 0.9em;
+    color: var(--text-color);
+    user-select: none;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 45px;
+    height: 25px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--toggle-bg);
+    transition: .4s;
+    border-radius: 25px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 19px;
+    width: 19px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--toggle-slider);
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--accent-color);
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px var(--accent-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+/* Sets Control Styling */
+.sets-control-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 25px;
+    gap: 15px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--input-bg);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.sets-label {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--text-color);
+    white-space: nowrap;
+}
+
+.sets-input-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.sets-input {
+    width: 50px;
+    height: 35px;
+    font-size: 1.1em;
+    text-align: center;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    -moz-appearance: textfield;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.sets-input::-webkit-outer-spin-button,
+.sets-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.sets-btn {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    width: 35px;
+    height: 35px;
+    font-size: 1.3em;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+}
+
+.sets-btn:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.sets-btn:active {
+    transform: translateY(0);
+}
+
+/* Container for all sets */
+.number-sets-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+/* Individual Set Container */
+.number-set-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 15px;
+    background-color: var(--input-bg);
+    box-shadow: 0 4px 8px var(--shadow-color);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.set-header {
+    font-size: 1.3em;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: var(--set-header-text);
+    background-color: var(--set-header-bg);
+    padding: 8px 15px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+/* Number Grid */
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    justify-items: center;
+}
+
+/* Base style for Mark Six style number ball */
+.number-ball {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 2px solid; /* Border color will be set by the specific ball color class */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.3em;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
+}
+
+/* NEW: Specific Mark Six Ball Colors (using your exact definitions) */
+.number-ball.ball-red {
+    background-color: var(--ball-red-bg);
+    color: var(--ball-red-text);
+    border-color: var(--ball-red-bg); /* Use same as background for solid look */
+}
+
+.number-ball.ball-blue {
+    background-color: var(--ball-blue-bg);
+    color: var(--ball-blue-text);
+    border-color: var(--ball-blue-bg);
+}
+
+.number-ball.ball-green {
+    background-color: var(--ball-green-bg);
+    color: var(--ball-green-text);
+    border-color: var(--ball-green-bg);
+}
+
+/* Controls */
+.controls button {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.controls button:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-2px);
+}
+
+.controls button:active {
+    transform: translateY(0);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .container {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 1.8em;
+    }
+    .sets-control-wrapper {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 10px;
+    }
+    .sets-label {
+        margin-bottom: 0;
+    }
+    .number-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .number-ball {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1em;
+    }
+    .controls button {
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 320px) {
+    .number-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
