@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六合彩隨機選號器 Mark Six Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        msRed: '#e63946',
+                        msBlue: '#1d3557',
+                        msGreen: '#2a9d8f'
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'bounce-short': 'bounceShort 0.4s ease-in-out',
+                        'spin-slow': 'spin 8s linear infinite'
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.3) translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
+                        },
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans HK', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D Ball Styling with glossy highlights */
+        .ball-base {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 800;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ball-base::before {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 18%;
+            width: 45%;
+            height: 35%;
+            border-radius: 50%;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+            pointer-events: none;
+        }
+
+        .ball-red {
+            background: radial-gradient(circle at 35% 35%, #ff5252, #d32f2f, #8b0000);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .ball-blue {
+            background: radial-gradient(circle at 35% 35%, #42a5f5, #1976d2, #0d47a1);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .ball-green {
+            background: radial-gradient(circle at 35% 35%, #66bb6a, #388e3c, #1b5e20);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-full transition-colors duration-300 flex flex-col">
+
+    <script>
+        // System preference detection for Dark/Light mode
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-500 via-blue-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-red-500/20">
+                    <i class="fa-solid font-black text-xl">6</i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold leading-tight bg-gradient-to-r from-red-600 via-blue-600 to-emerald-600 bg-clip-text text-transparent">
+                        六合彩隨機選號器
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Mark Six True Random Generator</p>
+                </div>
+            </div>
+
+            <!-- Theme Switcher & Actions -->
+            <div class="flex items-center gap-2">
+                <button id="themeToggleBtn" title="切換光亮/黑暗模式" aria-label="切換光亮/黑暗模式" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all">
+                    <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Controls & Settings -->
+        <section class="lg:col-span-4 flex flex-col gap-5">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                    <h2 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-red-500"></i> 選號參數設定
+                    </h2>
+                    <span class="text-xs px-2 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-full font-medium">
+                        <i class="fa-solid fa-shield-halved"></i> 真隨機加密算法
+                    </span>
+                </div>
+
+                <!-- Number of sets to generate -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="setCountInput" class="text-sm font-semibold text-slate-700 dark:text-slate-300">生成組數</label>
+                        <span id="setCountVal" class="text-sm font-bold text-red-500 bg-red-50 dark:bg-red-950/40 px-2.5 py-0.5 rounded-lg border border-red-200 dark:border-red-900">1 組</span>
+                    </div>
+                    <input type="range" id="setCountInput" min="1" max="20" value="1" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-red-500">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 組</span>
+                        <span>10 組</span>
+                        <span>20 組</span>
+                    </div>
+                </div>
+
+                <!-- Numbers per set (Bet Type / Multiple Bet) -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="ballCountInput" class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                            每組抽出號碼數量 <span class="text-xs font-normal text-slate-400">(複式投注)</span>
+                        </label>
+                        <span id="ballCountVal" class="text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-0.5 rounded-lg border border-blue-200 dark:border-blue-900">6 個號碼 (單式)</span>
+                    </div>
+                    <input type="range" id="ballCountInput" min="6" max="16" value="6" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>6 個 (單式)</span>
+                        <span>10 個</span>
+                        <span>16 個 (複式)</span>
+                    </div>
+                </div>
+
+                <!-- Multiple Bet Combination Calculator Badge -->
+                <div id="multipleBetInfo" class="hidden p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/50 text-xs text-blue-800 dark:text-blue-300 space-y-1">
+                    <div class="flex items-center justify-between font-semibold">
+                        <span><i class="fa-solid fa-calculator mr-1"></i> 複式注數統計：</span>
+                        <span id="comboCountText" class="text-sm text-blue-600 dark:text-blue-400 font-bold">1 注</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                        <span>全注成本 ($10)：<strong id="costFullText" class="text-slate-700 dark:text-slate-200">$10</strong></span>
+                        <span>半注成本 ($5)：<strong id="costHalfText" class="text-slate-700 dark:text-slate-200">$5</strong></span>
+                    </div>
+                </div>
+
+                <!-- Sort Toggle -->
+                <div class="flex items-center justify-between py-2 border-t border-slate-100 dark:border-slate-700">
+                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">自動升序排列號碼</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="sortNumbersToggle" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-500"></div>
+                    </label>
+                </div>
+
+                <!-- Advanced Options: Fixed & Excluded Numbers Accordion -->
+                <div class="border-t border-slate-100 dark:border-slate-700 pt-3">
+                    <button id="toggleAdvancedBtn" type="button" class="w-full flex justify-between items-center text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                        <span><i class="fa-solid fa-filter mr-1"></i> 進階：心水膽號與避開號碼</span>
+                        <i id="advancedChevron" class="fa-solid fa-chevron-down transition-transform"></i>
+                    </button>
+
+                    <div id="advancedPanel" class="hidden mt-3 space-y-3">
+                        <!-- Fixed/Banker Numbers -->
+                        <div>
+                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">
+                                必選心水膽號 <span class="font-normal text-slate-400">(每組必含)</span>
+                            </span>
+                            <div id="bankerBadges" class="flex flex-wrap gap-1 mb-1.5 min-h-[28px] p-1.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-400 self-center">無 (點擊下方號碼選取)</span>
+                            </div>
+                        </div>
+
+                        <!-- Excluded Numbers -->
+                        <div>
+                            <span class="text-xs font-semibold text-red-500 dark:text-red-400 block mb-1">
+                                避開忌諱號碼 <span class="font-normal text-slate-400">(絕對不抽)</span>
+                            </span>
+                            <div id="excludeBadges" class="flex flex-wrap gap-1 mb-1.5 min-h-[28px] p-1.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-xs text-slate-400 self-center">無 (點擊下方號碼選取)</span>
+                            </div>
+                        </div>
+
+                        <!-- Selector grid trigger button -->
+                        <button id="openNumberSelectorModal" class="w-full py-1.5 px-3 text-xs bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-grid-2"></i> 開啟 1-49 號碼選擇器
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generate Main Action Button -->
+                <button id="generateBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-500 via-red-600 to-amber-500 hover:from-red-600 hover:via-red-700 hover:to-amber-600 text-white font-bold text-lg shadow-lg shadow-red-500/30 hover:shadow-red-500/50 active:scale-[0.98] transition-all flex items-center justify-center gap-3 group">
+                    <i class="fa-solid fa-dice text-2xl group-hover:rotate-180 transition-transform duration-500"></i>
+                    <span>立即隨機選號</span>
+                </button>
+            </div>
+
+            <!-- Color Legend Card -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette"></i> 香港賽馬會六合彩波色表
+                </h3>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div class="p-2 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-center">
+                        <div class="font-bold text-red-600 dark:text-red-400 mb-1 flex items-center justify-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> 紅波 (18個)
+                        </div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35, 39, 40, 45, 46
+                        </div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-center">
+                        <div class="font-bold text-blue-600 dark:text-blue-400 mb-1 flex items-center justify-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> 藍波 (18個)
+                        </div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            3, 4, 9, 10, 14, 15, 20, 21, 26, 27, 31, 32, 36, 37, 41, 42, 47, 48
+                        </div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-center">
+                        <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center justify-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 綠波 (13個)
+                        </div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            5, 6, 11, 16, 17, 22, 25, 28, 33, 38, 43, 44, 49
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Results & Output -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Result Action Bar -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-amber-500"></i> 選號結果
+                    </h2>
+                    <span id="resultsCountBadge" class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-full font-medium">
+                        共 0 組
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="copyAllBtn" disabled class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> 複製全部結果
+                    </button>
+                    <button id="clearResultsBtn" disabled class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> 清除號碼
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Output List Container -->
+            <div id="resultsContainer" class="space-y-4">
+                <!-- Initial Empty State -->
+                <div id="emptyState" class="bg-white dark:bg-slate-800 rounded-2xl p-12 text-center border border-slate-200/80 dark:border-slate-700/80 flex flex-col items-center justify-center min-h-[320px]">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-red-100 via-blue-100 to-emerald-100 dark:from-red-950 dark:via-blue-950 dark:to-emerald-950 flex items-center justify-center mb-4 shadow-inner">
+                        <i class="fa-solid fa-shuffle text-3xl text-slate-400 dark:text-slate-500"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">準備好幸運號碼了嗎？</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+                        點擊左側「立即隨機選號」按鈕，系統將運用加密級隨機算法為您產生獨一無二的幸運號碼組合。
+                    </p>
+                    <button onclick="document.getElementById('generateBtn').click()" class="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold text-sm shadow-md transition-all">
+                        <i class="fa-solid fa-bolt mr-1.5"></i> 一鍵生成號碼
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Log / Saved Sets Container -->
+            <div id="historySection" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left"></i> 最近選號紀錄
+                    </h3>
+                    <button id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-red-500 transition-colors">
+                        清除紀錄
+                    </button>
+                </div>
+                <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Dynamic history items -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal: Number Selector for Fixed / Excluded numbers -->
+    <div id="numberSelectorModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">設定心水膽號與避開號碼</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">點擊號碼切換狀態（綠色：膽號 / 紅色：避開 / 預設：隨機）</p>
+                </div>
+                <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Mode Selection Toggles in Modal -->
+            <div class="flex gap-2">
+                <button id="modeBankerBtn" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-circle-check"></i> 選取膽號
+                </button>
+                <button id="modeExcludeBtn" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-ban"></i> 選取避開號碼
+                </button>
+            </div>
+
+            <!-- Grid of 1 to 49 balls -->
+            <div id="modalBallGrid" class="grid grid-cols-7 gap-2 overflow-y-auto p-2 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 flex-grow">
+                <!-- Javascript will inject 49 balls here -->
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button id="resetModalSelections" class="text-xs text-red-500 font-semibold hover:underline">
+                    重設膽號與避開號碼
+                </button>
+                <button id="saveModalSelections" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                    套用設定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Message -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastText" class="text-sm font-semibold">提示訊息</span>
+    </div>
+
+    <script>
+        // Official HKJC Mark Six Ball Colors Assignment
+        const BALL_COLORS = {
+            red: [1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35, 39, 40, 45, 46],
+            blue: [3, 4, 9, 10, 14, 15, 20, 21, 26, 27, 31, 32, 36, 37, 41, 42, 47, 48],
+            green: [5, 6, 11, 16, 17, 22, 25, 28, 33, 38, 43, 44, 49]
+        };
+
+        function getOfficialBallSVG(num, size = 52) {
+            const n = parseInt(num, 10);
+            const formatted = n < 10 ? '0' + n : '' + n;
+            let colorType = 'red';
+            if (BALL_COLORS.blue.includes(n)) colorType = 'blue';
+            else if (BALL_COLORS.green.includes(n)) colorType = 'green';
+
+            const colors = {
+                red: { main: '#E60012', light: '#FF6B6B', dark: '#880007' },
+                blue: { main: '#0066CC', light: '#4DA6FF', dark: '#003366' },
+                green: { main: '#009944', light: '#33CC77', dark: '#005522' }
+            };
+            const c = colors[colorType];
+
+            return `
+            <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px; height:${size}px;">
+                <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-lg select-none filter transition-transform duration-200 hover:scale-110">
+                    <defs>
+                        <radialGradient id="ballGrad_${colorType}_${num}" cx="35%" cy="30%" r="65%" fx="30%" fy="25%">
+                            <stop offset="0%" stop-color="${c.light}" />
+                            <stop offset="45%" stop-color="${c.main}" />
+                            <stop offset="85%" stop-color="${c.dark}" />
+                            <stop offset="100%" stop-color="#100003" />
+                        </radialGradient>
+                        <linearGradient id="shineGrad_${num}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+                            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.2" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Main Sphere -->
+                    <circle cx="50" cy="50" r="46" fill="url(#ballGrad_${colorType}_${num})" />
+                    
+                    <!-- Glossy Specular Reflection -->
+                    <ellipse cx="50" cy="23" rx="26" ry="13" fill="url(#shineGrad_${num})" />
+                    <ellipse cx="32" cy="18" rx="7" ry="3.5" fill="#ffffff" opacity="0.7" transform="rotate(-20 32 18)" />
+                    
+                    <!-- Inner Shadow Ring for Depth -->
+                    <circle cx="50" cy="51" r="28" fill="rgba(0, 0, 0, 0.12)" />
+                    
+                    <!-- Official High Contrast Number -->
+                    <text x="50" y="62" font-family="'Noto Sans HK', sans-serif, system-ui" font-size="34" font-weight="900" fill="#ffffff" text-anchor="middle" style="filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.6)); letter-spacing: -1px;">${formatted}</text>
+                </svg>
+            </div>`;
+        }
+
+        function getBallColorClass(num) {
+            const n = parseInt(num, 10);
+            if (BALL_COLORS.red.includes(n)) return 'ball-red';
+            if (BALL_COLORS.blue.includes(n)) return 'ball-blue';
+            if (BALL_COLORS.green.includes(n)) return 'ball-green';
+            return 'bg-slate-500 text-white';
+        }
+
+        function getBallColorName(num) {
+            const n = parseInt(num, 10);
+            if (BALL_COLORS.red.includes(n)) return '紅波';
+            if (BALL_COLORS.blue.includes(n)) return '藍波';
+            if (BALL_COLORS.green.includes(n)) return '綠波';
+            return '';
+        }
+
+        // Cryptographically Secure Uniform Random Integer Generator (1 to 49)
+        function getCryptoRandomInt(min, max) {
+            const range = max - min + 1;
+            const maxValid = Math.floor(4294967296 / range) * range; // 2^32
+            const array = new Uint32Array(1);
+            let val;
+            do {
+                window.crypto.getRandomValues(array);
+                val = array[0];
+            } while (val >= maxValid);
+            return min + (val % range);
+        }
+
+        // Cryptographically Secure Fisher-Yates Shuffle
+        function secureShuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = getCryptoRandomInt(0, i);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Combination Math: nCr
+        function combinations(n, r) {
+            if (r < 0 || r > n) return 0;
+            if (r === 0 || r === n) return 1;
+            if (r > n / 2) r = n - r;
+            let res = 1;
+            for (let i = 1; i <= r; i++) {
+                res = res * (n - i + 1) / i;
+            }
+            return Math.round(res);
+        }
+
+        // State Management
+        let currentGeneratedResults = [];
+        let bankerNumbers = new Set();
+        let excludeNumbers = new Set();
+        let currentModalMode = 'banker'; // 'banker' or 'exclude'
+        let numberHistory = [];
+
+        // DOM Element Cache
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const setCountInput = document.getElementById('setCountInput');
+        const setCountVal = document.getElementById('setCountVal');
+        const ballCountInput = document.getElementById('ballCountInput');
+        const ballCountVal = document.getElementById('ballCountVal');
+        const multipleBetInfo = document.getElementById('multipleBetInfo');
+        const comboCountText = document.getElementById('comboCountText');
+        const costFullText = document.getElementById('costFullText');
+        const costHalfText = document.getElementById('costHalfText');
+        const sortNumbersToggle = document.getElementById('sortNumbersToggle');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const resultsCountBadge = document.getElementById('resultsCountBadge');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const clearResultsBtn = document.getElementById('clearResultsBtn');
+        const toggleAdvancedBtn = document.getElementById('toggleAdvancedBtn');
+        const advancedPanel = document.getElementById('advancedPanel');
+        const advancedChevron = document.getElementById('advancedChevron');
+        const numberSelectorModal = document.getElementById('numberSelectorModal');
+        const openNumberSelectorModal = document.getElementById('openNumberSelectorModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalBallGrid = document.getElementById('modalBallGrid');
+        const modeBankerBtn = document.getElementById('modeBankerBtn');
+        const modeExcludeBtn = document.getElementById('modeExcludeBtn');
+        const bankerBadges = document.getElementById('bankerBadges');
+        const excludeBadges = document.getElementById('excludeBadges');
+        const saveModalSelections = document.getElementById('saveModalSelections');
+        const resetModalSelections = document.getElementById('resetModalSelections');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+
+        // Dark Mode Toggle Logic
+        themeToggleBtn.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                themeIcon.className = 'fa-solid fa-moon text-lg';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                themeIcon.className = 'fa-solid fa-sun text-lg';
+            }
+        });
+
+        // Initialize Theme Icon on Load
+        if (document.documentElement.classList.contains('dark')) {
+            themeIcon.className = 'fa-solid fa-sun text-lg';
+        } else {
+            themeIcon.className = 'fa-solid fa-moon text-lg';
+        }
+
+        // Set Count Range Slider Input Listener
+        setCountInput.addEventListener('input', (e) => {
+            setCountVal.textContent = `${e.target.value} 組`;
+        });
+
+        // Ball Count Slider (Multiple Bet) Input Listener
+        ballCountInput.addEventListener('input', (e) => {
+            const count = parseInt(e.target.value, 10);
+            if (count === 6) {
+                ballCountVal.textContent = `6 個號碼 (單式)`;
+                multipleBetInfo.classList.add('hidden');
+            } else {
+                ballCountVal.textContent = `${count} 個號碼 (複式)`;
+                multipleBetInfo.classList.remove('hidden');
+                
+                // Calculate combinations C(count, 6)
+                const combos = combinations(count, 6);
+                comboCountText.textContent = `${combos.toLocaleString()} 注`;
+                costFullText.textContent = `$${(combos * 10).toLocaleString()}`;
+                costHalfText.textContent = `$${(combos * 5).toLocaleString()}`;
+            }
+
+            // Validation: Cannot pick more banker numbers than ball count
+            if (bankerNumbers.size >= count) {
+                showToast(`膽號數量不能大於或等於抽號數量 (${count})`, 'warning');
+            }
+        });
+
+        // Advanced Panel Toggle
+        toggleAdvancedBtn.addEventListener('click', () => {
+            advancedPanel.classList.toggle('hidden');
+            advancedChevron.classList.toggle('rotate-180');
+        });
+
+        // Modal Open / Close
+        openNumberSelectorModal.addEventListener('click', () => {
+            renderModalGrid();
+            numberSelectorModal.classList.remove('hidden');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            numberSelectorModal.classList.add('hidden');
+        });
+
+        // Toggle modal banker / exclude mode tabs
+        modeBankerBtn.addEventListener('click', () => {
+            currentModalMode = 'banker';
+            modeBankerBtn.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1';
+            modeExcludeBtn.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1';
+        });
+
+        modeExcludeBtn.addEventListener('click', () => {
+            currentModalMode = 'exclude';
+            modeExcludeBtn.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 flex items-center justify-center gap-1';
+            modeBankerBtn.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1';
+        });
+
+        // Render 1-49 Grid inside Modal
+        function renderModalGrid() {
+            modalBallGrid.innerHTML = '';
+            const maxBalls = parseInt(ballCountInput.value, 10);
+
+            for (let i = 1; i <= 49; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                
+                let stateClass = 'opacity-80 hover:opacity-100 hover:scale-105';
+                let iconHTML = '';
+
+                if (bankerNumbers.has(i)) {
+                    stateClass = 'ring-4 ring-emerald-500 shadow-lg scale-105 opacity-100 rounded-full';
+                    iconHTML = `<span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 text-white rounded-full text-xs flex items-center justify-center shadow-md z-10"><i class="fa-solid fa-check"></i></span>`;
+                } else if (excludeNumbers.has(i)) {
+                    stateClass = 'opacity-30 grayscale line-through rounded-full';
+                    iconHTML = `<span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center shadow-md z-10"><i class="fa-solid fa-xmark"></i></span>`;
+                }
+
+                btn.className = `relative flex items-center justify-center transition-all ${stateClass}`;
+                btn.innerHTML = `${getOfficialBallSVG(i, 42)}${iconHTML}`;
+
+                btn.addEventListener('click', () => {
+                    if (currentModalMode === 'banker') {
+                        if (bankerNumbers.has(i)) {
+                            bankerNumbers.delete(i);
+                        } else {
+                            if (excludeNumbers.has(i)) excludeNumbers.delete(i);
+                            if (bankerNumbers.size >= maxBalls - 1) {
+                                showToast(`膽號數量不能超過每組抽取上限 (${maxBalls - 1}個)`, 'warning');
+                                return;
+                            }
+                            bankerNumbers.add(i);
+                        }
+                    } else { // exclude mode
+                        if (excludeNumbers.has(i)) {
+                            excludeNumbers.delete(i);
+                        } else {
+                            if (bankerNumbers.has(i)) bankerNumbers.delete(i);
+                            // Check if excluded numbers leave enough pool
+                            if (49 - excludeNumbers.size <= maxBalls) {
+                                showToast(`不可排除過多號碼，必須保留至少 ${maxBalls} 個號碼`, 'warning');
+                                return;
+                            }
+                            excludeNumbers.add(i);
+                        }
+                    }
+                    renderModalGrid();
+                });
+
+                modalBallGrid.appendChild(btn);
+            }
+        }
+
+        // Apply selections from modal
+        saveModalSelections.addEventListener('click', () => {
+            updateBadges();
+            numberSelectorModal.classList.add('hidden');
+            showToast('已更新膽號與避開號碼設定', 'success');
+        });
+
+        // Reset Selections
+        resetModalSelections.addEventListener('click', () => {
+            bankerNumbers.clear();
+            excludeNumbers.clear();
+            renderModalGrid();
+            updateBadges();
+            showToast('已清空所有膽號與避開設定', 'info');
+        });
+
+        function updateBadges() {
+            // Update Banker Badges
+            if (bankerNumbers.size === 0) {
+                bankerBadges.innerHTML = `<span class="text-xs text-slate-400 self-center">無 (點擊號碼選擇器選取)</span>`;
+            } else {
+                bankerBadges.innerHTML = '';
+                Array.from(bankerNumbers).sort((a, b) => a - b).forEach(n => {
+                    const badge = document.createElement('div');
+                    badge.className = `flex items-center gap-1 pl-0.5 pr-2 py-0.5 text-xs rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 shadow-sm`;
+                    badge.innerHTML = `${getOfficialBallSVG(n, 22)} <span class="font-bold">${n < 10 ? '0' + n : n}</span> <i class="fa-solid fa-xmark text-slate-400 hover:text-red-500 cursor-pointer ml-1" onclick="removeBanker(${n})"></i>`;
+                    bankerBadges.appendChild(badge);
+                });
+            }
+
+            // Update Exclude Badges
+            if (excludeNumbers.size === 0) {
+                excludeBadges.innerHTML = `<span class="text-xs text-slate-400 self-center">無 (點擊號碼選擇器選取)</span>`;
+            } else {
+                excludeBadges.innerHTML = '';
+                Array.from(excludeNumbers).sort((a, b) => a - b).forEach(n => {
+                    const badge = document.createElement('div');
+                    badge.className = `flex items-center gap-1 pl-0.5 pr-2 py-0.5 text-xs rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 shadow-sm`;
+                    badge.innerHTML = `${getOfficialBallSVG(n, 22)} <span class="font-bold">${n < 10 ? '0' + n : n}</span> <i class="fa-solid fa-xmark text-slate-400 hover:text-red-500 cursor-pointer ml-1" onclick="removeExclude(${n})"></i>`;
+                    excludeBadges.appendChild(badge);
+                });
+            }
+        }
+
+        window.removeBanker = function(n) {
+            bankerNumbers.delete(n);
+            updateBadges();
+        };
+
+        window.removeExclude = function(n) {
+            excludeNumbers.delete(n);
+            updateBadges();
+        };
+
+        // Core Random Generation Engine
+        function generateMarkSixNumbers(ballsNeeded, fixedBankers, excluded) {
+            // Pool of available numbers from 1 to 49
+            let availablePool = [];
+            for (let i = 1; i <= 49; i++) {
+                if (!excluded.has(i) && !fixedBankers.has(i)) {
+                    availablePool.push(i);
+                }
+            }
+
+            // Secure shuffle the pool
+            const shuffledPool = secureShuffle(availablePool);
+
+            // Calculate how many random balls needed
+            const randomCountNeeded = ballsNeeded - fixedBankers.size;
+            const chosenRandoms = shuffledPool.slice(0, randomCountNeeded);
+
+            // Combine bankers + drawn randoms
+            let finalSet = [...Array.from(fixedBankers), ...chosenRandoms];
+
+            // Sort if toggle enabled
+            if (sortNumbersToggle.checked) {
+                finalSet.sort((a, b) => a - b);
+            }
+
+            return finalSet;
+        }
+
+        // Main Generate Event Listener
+        generateBtn.addEventListener('click', () => {
+            const numSets = parseInt(setCountInput.value, 10);
+            const ballsPerSet = parseInt(ballCountInput.value, 10);
+
+            // Validation check
+            if (49 - excludeNumbers.size < ballsPerSet) {
+                showToast(`剩餘可用號碼數量不足，請減少避開號碼！`, 'warning');
+                return;
+            }
+
+            if (bankerNumbers.size >= ballsPerSet) {
+                showToast(`心水膽號數量不可等於或大於每組抽號數！`, 'warning');
+                return;
+            }
+
+            // Animate Button
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-xl"></i> 正在進行加密級攪珠選號...`;
+
+            setTimeout(() => {
+                const newSets = [];
+                for (let s = 0; s < numSets; s++) {
+                    const numberSet = generateMarkSixNumbers(ballsPerSet, bankerNumbers, excludeNumbers);
+                    newSets.push(numberSet);
+                }
+
+                currentGeneratedResults = newSets;
+                renderResults(newSets);
+
+                // Add to history
+                addToHistory(newSets);
+
+                // Reset button UI
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `<i class="fa-solid fa-dice text-2xl group-hover:rotate-180 transition-transform duration-500"></i> <span>立即隨機選號</span>`;
+
+                showToast(`成功生成 ${numSets} 組幸運號碼！`, 'success');
+            }, 300);
+        });
+
+        // Render Generated Results Card View
+        function renderResults(sets) {
+            if (!sets || sets.length === 0) {
+                emptyState.classList.remove('hidden');
+                resultsContainer.innerHTML = '';
+                resultsContainer.appendChild(emptyState);
+                resultsCountBadge.textContent = '共 0 組';
+                copyAllBtn.disabled = true;
+                clearResultsBtn.disabled = true;
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            resultsContainer.innerHTML = '';
+
+            sets.forEach((set, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-800 rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-3 animate-pop-in';
+                card.style.animationDelay = `${index * 0.05}s`;
+
+                // Calculate Statistics
+                let redCount = 0, blueCount = 0, greenCount = 0;
+                let sum = 0;
+                set.forEach(n => {
+                    sum += n;
+                    const color = getBallColorName(n);
+                    if (color === '紅波') redCount++;
+                    else if (color === '藍波') blueCount++;
+                    else if (color === '綠波') greenCount++;
+                });
+
+                // Balls Grid HTML
+                let ballsHTML = '';
+                set.forEach((num, ballIdx) => {
+                    const isBanker = bankerNumbers.has(num);
+                    const ballSVG = getOfficialBallSVG(num, 54);
+
+                    ballsHTML += `
+                        <div class="flex flex-col items-center gap-1 group relative animate-bounce-short" style="animation-delay: ${ballIdx * 0.04}s">
+                            ${ballSVG}
+                            ${isBanker ? '<span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800 px-1.5 py-0.2 rounded-md shadow-sm">膽號</span>' : ''}
+                        </div>
+                    `;
+                });
+
+                const formattedString = set.map(n => n < 10 ? '0' + n : n).join(', ');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-red-500 text-white font-bold text-xs flex items-center justify-center">
+                                ${index + 1}
+                            </span>
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                ${set.length} 個號碼組合
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="copySingleSet('${formattedString}')" title="複製此組號碼" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-copy"></i> 複製
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Balls Container -->
+                    <div class="flex flex-wrap items-center gap-2.5 md:gap-3 py-2">
+                        ${ballsHTML}
+                    </div>
+
+                    <!-- Statistics Bar -->
+                    <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-700/60 gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span> 紅: <strong class="text-slate-700 dark:text-slate-300">${redCount}</strong>
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span> 藍: <strong class="text-slate-700 dark:text-slate-300">${blueCount}</strong>
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 綠: <strong class="text-slate-700 dark:text-slate-300">${greenCount}</strong>
+                            </span>
+                        </div>
+                        <div>
+                            總和數值: <strong class="text-slate-700 dark:text-slate-200">${sum}</strong>
+                        </div>
+                    </div>
+                `;
+
+                resultsContainer.appendChild(card);
+            });
+
+            resultsCountBadge.textContent = `共 ${sets.length} 組`;
+            copyAllBtn.disabled = false;
+            clearResultsBtn.disabled = false;
+        }
+
+        // Copy Single Set
+        window.copySingleSet = function(text) {
+            copyToClipboard(text);
+            showToast(`已複製號碼：${text}`, 'success');
+        };
+
+        // Copy All Sets
+        copyAllBtn.addEventListener('click', () => {
+            if (currentGeneratedResults.length === 0) return;
+            const formattedAll = currentGeneratedResults.map((set, idx) => {
+                const nums = set.map(n => n < 10 ? '0' + n : n).join(', ');
+                return `第 ${idx + 1} 組: ${nums}`;
+            }).join('\n');
+
+            copyToClipboard(formattedAll);
+            showToast(`已複製全部 ${currentGeneratedResults.length} 組號碼到剪貼簿！`, 'success');
+        });
+
+        // Clear Results
+        clearResultsBtn.addEventListener('click', () => {
+            currentGeneratedResults = [];
+            renderResults([]);
+            showToast('已清空結果', 'info');
+        });
+
+        // Standard Copy Function (with fallback for iframe environment)
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // History Management Logic
+        function addToHistory(sets) {
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            sets.forEach(set => {
+                const nums = set.map(n => n < 10 ? '0' + n : n).join(' ');
+                numberHistory.unshift({ time: timeStr, nums: nums });
+            });
+
+            // Limit history to max 20 entries
+            if (numberHistory.length > 20) {
+                numberHistory = numberHistory.slice(0, 20);
+            }
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (numberHistory.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+
+            historySection.classList.remove('hidden');
+            historyList.innerHTML = '';
+
+            numberHistory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between text-xs p-2 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800';
+                div.innerHTML = `
+                    <span class="text-slate-400 font-mono">${item.time}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200 tracking-wider">${item.nums}</span>
+                    <button onclick="copySingleSet('${item.nums.replace(/ /g, ', ')}')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                `;
+                historyList.appendChild(div);
+            });
+        }
+
+        clearHistoryBtn.addEventListener('click', () => {
+            numberHistory = [];
+            renderHistory();
+            showToast('已清除紀錄', 'info');
+        });
+
+        // Toast Notification Function
+        function showToast(message, type = 'info') {
+            toastText.textContent = message;
+            const toastIcon = document.getElementById('toastIcon');
+
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 dark:text-emerald-500 text-lg';
+            } else if (type === 'warning') {
+                toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400 dark:text-amber-500 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-400 dark:text-blue-500 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // Auto-generate 1 set on initial page load for instant user preview
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBadges();
+            generateBtn.click();
+        });
+    </script>
+</body>
+</html>
